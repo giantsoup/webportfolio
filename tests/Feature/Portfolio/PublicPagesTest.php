@@ -52,7 +52,7 @@ test('public portfolio pages render published content', function () {
     $this->get(route('contact.create'))
         ->assertOk()
         ->assertSee('Get in')
-        ->assertSee('Focused on long-term product systems')
+        ->assertDontSee('Focused on long-term product systems')
         ->assertSee('Reach out for relevant introductions, product conversations, or thoughtful professional inquiries.')
         ->assertDontSee('Available for new opportunities');
 

@@ -1,7 +1,7 @@
-<x-layouts::public :title="$project->title" :$settings>
+<x-layouts::public :title="$project->title" :description="$project->summary" :$settings>
     <article class="portfolio-slant bg-portfolio-bone py-[calc(4vw+4rem)] text-portfolio-night [&_:focus-visible]:outline-portfolio-night">
         <div class="mx-auto max-w-screen-2xl px-4 sm:px-8">
-            <a href="{{ route('projects.index') }}" class="font-ui text-xs font-bold tracking-[0.14em] uppercase underline underline-offset-4">← Back to the index</a>
+            <a href="{{ route('projects.index') }}" class="-my-2 inline-block py-2 font-ui text-xs font-bold tracking-[0.14em] uppercase underline decoration-2 underline-offset-4 transition-colors hover:text-portfolio-signal-deep">← Back to the index</a>
             <header class="mt-10 grid gap-6 border-b-4 border-portfolio-night pb-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-end">
                 <div class="min-w-0">
                     <x-public.kicker tone="signal-deep">{{ $project->category }}</x-public.kicker>
@@ -18,9 +18,14 @@
 
             <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
                 <div data-project-body class="min-w-0 space-y-6 text-lg leading-relaxed break-words wrap-anywhere">
-                    @foreach ($project->body_paragraphs as $paragraph)
-                        <p @class(['first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-8xl first-letter:leading-[0.75] first-letter:font-black first-letter:text-portfolio-signal-deep' => $loop->first])>{{ $paragraph }}</p>
+                    @foreach ($project->public_body_paragraphs as $paragraph)
+                        <p @class(['first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-8xl first-letter:leading-[0.75] first-letter:font-black first-letter:text-portfolio-signal-deep' => $loop->first && ! str_starts_with($paragraph, 'I')])>{{ $paragraph }}</p>
                     @endforeach
+                    @if ($project->bodyIsImportedReadme() && filled($project->repo_url))
+                        <p data-project-readme-link>
+                            <a href="{{ $project->repo_url }}#readme" target="_blank" rel="noreferrer" class="-my-2 inline-block py-2 font-ui text-xs font-bold tracking-[0.14em] uppercase underline decoration-2 underline-offset-4 transition-colors hover:text-portfolio-signal-deep">Read the full README on GitHub ↗</a>
+                        </p>
+                    @endif
                 </div>
 
                 <aside aria-labelledby="project-facts-title" class="h-fit bg-portfolio-night p-6 text-portfolio-bone lg:sticky lg:top-8 [&_:focus-visible]:outline-portfolio-signal">

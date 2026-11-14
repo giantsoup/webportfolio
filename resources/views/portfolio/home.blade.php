@@ -1,4 +1,4 @@
-<x-layouts::public :title="__('Home')" :$settings>
+<x-layouts::public :title="__('Senior Full Stack Developer')" :$settings>
     @php
         $compliancePrograms = [
             'CDLAC',
@@ -98,7 +98,7 @@
                 <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
                     <div class="grid gap-10">
                         <div class="gap-10 text-lg leading-relaxed md:columns-2">
-                            <p class="first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:font-display first-letter:text-8xl first-letter:leading-[0.75] first-letter:font-black first-letter:text-portfolio-signal-deep">I own the long-term technical direction and daily engineering execution for a business-critical Laravel platform, serving as the lead engineer, maintainer, and primary technical decision-maker.</p>
+                            <p>I own the long-term technical direction and daily engineering execution for a business-critical Laravel platform, serving as the lead engineer, maintainer, and primary technical decision-maker.</p>
                             <p class="mt-6">The platform supports evolving regulatory and operational requirements across multiple affordable housing programs while staying reliable for internal teams.</p>
                             <p class="mt-6">Full-stack ownership across backend architecture, workflow design, reporting, document handling, queue processing, testing, deployments, and production maintenance.</p>
                         </div>

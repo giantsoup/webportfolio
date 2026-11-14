@@ -1,0 +1,111 @@
+/*
+ * Portfolio design tokens, utilities and base rules shared by the public stylesheet
+ * (portfolio.css) and the back-office stylesheet (app.css).
+ */
+@theme {
+    --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
+    --font-ui: 'Oxanium Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-portfolio-signal: #ff3d6e;
+    --color-portfolio-signal-deep: #c2002f;
+    --color-portfolio-night: #0b0b12;
+    --color-portfolio-night-raised: #15151f;
+    --color-portfolio-night-line: #2a2a38;
+    --color-portfolio-bone: #eceae4;
+    --color-portfolio-bone-muted: #55545e;
+    --color-portfolio-fog: #a3a2af;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-body);
+    }
+}
+
+@utility portfolio-slant {
+    --slant: 4vw;
+    clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+}
+
+@utility portfolio-slant-top {
+    --slant: 4vw;
+    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+}
+
+
+@utility portfolio-para {
+    clip-path: polygon(0.75rem 0, 100% 0, calc(100% - 0.75rem) 100%, 0 100%);
+}
+
+
+@utility portfolio-vertical {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+
+@utility portfolio-text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--outline, var(--color-portfolio-signal));
+}
+
+
+@utility portfolio-text-outline-bone {
+    --outline: var(--color-portfolio-bone);
+}
+
+@layer base {
+    html:has(body.portfolio) {
+        scroll-behavior: smooth;
+    }
+
+    .portfolio :focus-visible {
+        outline: 2px solid var(--color-portfolio-signal);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html:has(body.portfolio) {
+            scroll-behavior: auto;
+        }
+
+        .portfolio *,
+        .portfolio ::before,
+        .portfolio ::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+/*
+ * Slanted controls clip a rectangular outline at their corners, so their focus ring is drawn as a
+ * slanted frame that follows the control's own edges.
+ */
+.portfolio .portfolio-para:focus-visible {
+    position: relative;
+    outline: none;
+}
+
+.portfolio .portfolio-para:focus-visible::after {
+    --ring-slant: 0.625rem;
+    position: absolute;
+    inset: 3px;
+    background: var(--portfolio-control-focus, var(--color-portfolio-night));
+    clip-path: polygon(
+        evenodd,
+        var(--ring-slant) 0,
+        100% 0,
+        calc(100% - var(--ring-slant)) 100%,
+        0 100%,
+        var(--ring-slant) 0,
+        calc(var(--ring-slant) + 1.5px) 2px,
+        calc(100% - 2.75px) 2px,
+        calc(100% - var(--ring-slant) - 1.5px) calc(100% - 2px),
+        2.75px calc(100% - 2px),
+        calc(var(--ring-slant) + 1.5px) 2px
+    );
+    pointer-events: none;
+    content: '';
+}

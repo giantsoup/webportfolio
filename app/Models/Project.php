@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\GitHub\GitHubProjectImporter;
 use App\Services\GitHub\GitHubRepository;
 use App\Services\GitHub\GitHubRepositoryDetails;
 use Database\Factories\ProjectFactory;
@@ -108,6 +109,39 @@ class Project extends Model
             preg_split('/\R{2,}/', trim((string) $this->body)),
             fn (string $paragraph): bool => filled($paragraph),
         )));
+    }
+
+    /**
+     * Determine whether the body is still the unedited plain-text copy of the repository's README.
+     */
+    public function bodyIsImportedReadme(): bool
+    {
+        return filled($this->github_readme)
+            && trim((string) $this->body) === GitHubProjectImporter::plainTextFromMarkdown($this->github_readme);
+    }
+
+    /**
+     * Get the paragraphs the public project page shows: the whole body when it was written for
+     * the site, or only the README's opening section when the body is an unedited README import.
+     *
+     * @return Attribute<list<string>, never>
+     */
+    protected function publicBodyParagraphs(): Attribute
+    {
+        return Attribute::get(function (): array {
+            if (! $this->bodyIsImportedReadme()) {
+                return $this->body_paragraphs;
+            }
+
+            $opening = preg_split('/^#{2,6}\s/m', ltrim((string) $this->github_readme), 2)[0];
+            $repeated = [Str::slug($this->title), Str::slug(Str::afterLast((string) $this->github_repository, '/')), Str::slug($this->summary)];
+            $paragraphs = array_values(array_filter(
+                preg_split('/\R{2,}/', GitHubProjectImporter::plainTextFromMarkdown($opening)),
+                fn (string $paragraph): bool => filled($paragraph) && ! in_array(Str::slug($paragraph), $repeated, true),
+            ));
+
+            return array_slice($paragraphs ?: $this->body_paragraphs, 0, 6);
+        });
     }
 
     /**

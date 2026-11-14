@@ -1,0 +1,26 @@
+/*
+ * Public site stylesheet. It scans only the public views, so visitors do not download the
+ * back office's Flux styles.
+ */
+@import 'tailwindcss' source(none);
+@import './portfolio-tokens.css';
+
+@source '../views/layouts/public.blade.php';
+@source '../views/portfolio';
+@source '../views/components/public';
+@source '../views/errors';
+
+@theme {
+    --font-sans: var(--font-body);
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}

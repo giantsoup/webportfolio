@@ -7,7 +7,7 @@
         <a href="{{ route('projects.show', $project) }}" class="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-portfolio-bone">{{ $project->title }}</a>
     </h3>
     <div class="grid min-w-0 gap-2 break-words wrap-anywhere group-focus-within:text-portfolio-night group-hover:text-portfolio-night">
-        <p class="font-ui text-xs font-bold tracking-[0.16em] uppercase">{{ $project->category }} · Read the project ↗</p>
+        <p class="font-ui text-xs font-bold tracking-[0.16em] uppercase">{{ $project->category }} · Read the project →</p>
         <p class="text-portfolio-fog group-focus-within:text-portfolio-night group-hover:text-portfolio-night">{{ $project->summary }}</p>
     </div>
 </li>
