@@ -85,13 +85,12 @@ new #[Title('Security settings')] class extends Component {
     }
 }; ?>
 
-<section class="w-full">
+<section class="flex w-full flex-col gap-6">
     @include('partials.settings-heading')
 
-    <flux:heading class="sr-only">{{ __('Security settings') }}</flux:heading>
-
-    <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
-        <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
+    <x-pages::settings.layout>
+        <x-admin.panel :heading="__('Update password')" :description="__('Use a long, random password that you do not use anywhere else.')">
+        <form method="POST" wire:submit="updatePassword" class="flex flex-col gap-6">
             <flux:input
                 wire:model="current_password"
                 :label="__('Current password')"
@@ -118,50 +117,56 @@ new #[Title('Security settings')] class extends Component {
             />
 
             <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-password-button">
-                        {{ __('Save') }}
-                    </flux:button>
-                </div>
+                <flux:button variant="primary" type="submit" icon="check" data-test="update-password-button">
+                    {{ __('Save password') }}
+                </flux:button>
 
-                <x-action-message class="me-3" on="password-updated">
-                    {{ __('Saved.') }}
+                <x-action-message on="password-updated">
+                    {{ __('Password saved.') }}
                 </x-action-message>
             </div>
         </form>
+        </x-admin.panel>
 
         @if ($canManageTwoFactor)
-            <section class="mt-12">
-                <flux:heading>{{ __('Two-factor authentication') }}</flux:heading>
-                <flux:subheading>{{ __('Manage your two-factor authentication settings') }}</flux:subheading>
+            <x-admin.panel :heading="__('Two-factor authentication')" :description="__('Ask for a code from your authenticator app each time you log in.')">
+                <x-slot:actions>
+                    <flux:badge size="sm" :color="$twoFactorEnabled ? 'emerald' : 'zinc'" class="shrink-0">{{ $twoFactorEnabled ? __('Enabled') : __('Off') }}</flux:badge>
+                </x-slot:actions>
 
-                <div class="flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
+                <div class="flex flex-col gap-6" wire:cloak>
                     @if ($twoFactorEnabled)
-                        <div class="space-y-4">
-                            <flux:text>
-                                {{ __('You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.') }}
-                            </flux:text>
+                        <flux:text>
+                            {{ __('You are asked for a six-digit code from your authenticator app each time you log in.') }}
+                        </flux:text>
 
-                            <div class="flex justify-start">
-                                <flux:button
-                                    variant="danger"
-                                    wire:click="disable"
-                                >
+                        <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
+
+                        <div>
+                            <flux:modal.trigger name="disable-two-factor">
+                                <flux:button variant="danger">
                                     {{ __('Disable 2FA') }}
                                 </flux:button>
-                            </div>
+                            </flux:modal.trigger>
 
-                            <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
+                            <x-admin.confirm-modal
+                                name="disable-two-factor"
+                                :heading="__('Disable two-factor authentication?')"
+                                :description="__('Your account will be protected by your password only, and your recovery codes stop working.')"
+                                :confirm-label="__('Disable 2FA')"
+                                action="disable"
+                            />
                         </div>
                     @else
-                        <div class="space-y-4">
-                            <flux:text variant="subtle">
-                                {{ __('When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.') }}
-                            </flux:text>
+                        <flux:text>
+                            {{ __('Once enabled, logging in also needs a six-digit code from an authenticator app on your phone.') }}
+                        </flux:text>
 
+                        <div>
                             <flux:modal.trigger name="two-factor-setup-modal">
                                 <flux:button
                                     variant="primary"
+                                    icon="shield-check"
                                     wire:click="$dispatch('start-two-factor-setup')"
                                 >
                                     {{ __('Enable 2FA') }}
@@ -172,7 +177,7 @@ new #[Title('Security settings')] class extends Component {
                         </div>
                     @endif
                 </div>
-            </section>
+            </x-admin.panel>
         @endif
     </x-pages::settings.layout>
 </section>

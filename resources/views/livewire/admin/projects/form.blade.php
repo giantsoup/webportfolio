@@ -2,19 +2,19 @@
     <x-admin.page-header
         :kicker="$project ? __('Projects / Edit') : __('Projects / New')"
         :heading="$project ? __('Edit project') : __('Create project')"
-        :description="__('Update the public project cards, detail pages, and metadata.')"
+        :description="$project ? __('Change what visitors see on the work index and the project page.') : __('Add a project to the work index. It stays a draft until you publish it.')"
     >
         <flux:button :href="route('admin.projects.index')" wire:navigate variant="ghost" icon="arrow-left">{{ __('Back to projects') }}</flux:button>
         @if ($project?->is_published && $project->published_at?->isPast())
             <flux:button :href="route('projects.show', $project)" target="_blank" rel="noreferrer" variant="ghost" icon:trailing="arrow-top-right-on-square">{{ __('View') }}</flux:button>
         @endif
-        <flux:button type="submit" form="project-form" variant="primary" icon="check">{{ __('Save project') }}</flux:button>
+        <flux:button type="submit" form="project-form" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save, featured_image">{{ __('Save project') }}</flux:button>
     </x-admin.page-header>
 
     <x-admin.status />
 
-    <form id="project-form" wire:submit="save" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div class="space-y-6">
+    <form id="project-form" wire:submit="save" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="flex min-w-0 flex-col gap-6">
             <x-admin.panel :heading="__('Content')" :description="__('What visitors read on the work index and the project page.')">
                 <flux:input wire:model.live.blur="title" :label="__('Title')" required />
                 <flux:input wire:model="slug" :label="__('Slug')" icon="link" class:input="font-mono" required />
@@ -34,11 +34,11 @@
             </x-admin.panel>
         </div>
 
-        <div class="space-y-6">
+        <div class="flex min-w-0 flex-col gap-6">
             <x-admin.panel :heading="__('Publishing')">
                 <flux:switch wire:model="is_published" :label="__('Publish project')" />
                 <flux:switch wire:model="is_featured" :label="__('Feature on the home page')" />
-                <flux:input wire:model="published_at" :label="__('Publish date')" type="datetime-local" />
+                <flux:input wire:model="published_at" :label="__('Publish date')" type="datetime-local" class:input="min-w-0 max-[360px]:px-2 max-[360px]:text-xs" :description:trailing="__('Leave empty to use the time you publish. A future date keeps the project hidden until then.')" />
             </x-admin.panel>
 
             <x-admin.panel :heading="__('GitHub')">
@@ -83,27 +83,29 @@
                     @endif
 
                     @if (filled($project->github_readme))
-                        <flux:modal.trigger name="github-readme">
-                            <flux:button size="sm" icon="document-text" class="w-full">{{ __('View README') }}</flux:button>
-                        </flux:modal.trigger>
+                        <div>
+                            <flux:modal.trigger name="github-readme">
+                                <flux:button size="sm" icon="document-text" class="w-full">{{ __('View README') }}</flux:button>
+                            </flux:modal.trigger>
 
-                        <flux:modal name="github-readme" flyout class="w-full md:max-w-2xl">
-                            <div class="space-y-6">
-                                <div>
-                                    <flux:heading size="lg">{{ __('README') }}</flux:heading>
-                                    <flux:text class="mt-1">{{ $project->github_repository }}</flux:text>
-                                </div>
+                            <flux:modal name="github-readme" flyout class="w-full md:max-w-2xl">
+                                <div class="space-y-6">
+                                    <div>
+                                        <flux:heading size="lg" level="2">{{ __('README') }}</flux:heading>
+                                        <flux:text class="mt-1">{{ $project->github_repository }}</flux:text>
+                                    </div>
 
-                                <div class="space-y-4 text-sm leading-6 break-words text-zinc-700 dark:text-zinc-300 [&_a]:text-accent-content [&_a]:underline [&_code]:font-mono [&_code]:text-xs [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-zinc-900 dark:[&_h1]:text-white [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-zinc-900 dark:[&_h2]:text-white [&_h3]:font-semibold [&_img]:hidden [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-zinc-100 [&_pre]:p-3 dark:[&_pre]:bg-zinc-950 [&_ul]:list-disc [&_ul]:ps-5">
-                                    {!! str($project->github_readme)->markdown(['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
-                                </div>
+                                    <div class="space-y-4 text-sm leading-6 break-words text-zinc-700 dark:text-zinc-300 [&_a]:text-accent-content [&_a]:underline [&_code]:font-mono [&_code]:text-xs [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:text-zinc-900 dark:[&_h1]:text-white [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-zinc-900 dark:[&_h2]:text-white [&_h3]:font-semibold [&_img]:hidden [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-zinc-100 [&_pre]:p-3 dark:[&_pre]:bg-zinc-950 [&_ul]:list-disc [&_ul]:ps-5">
+                                        {!! str($project->github_readme)->markdown(['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+                                    </div>
 
-                                <div class="flex flex-col gap-3 border-t border-zinc-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700">
-                                    <flux:text>{{ __('Replaces the body with the README as plain paragraphs. Save to keep it.') }}</flux:text>
-                                    <flux:button wire:click="useReadmeAsBody" variant="primary" icon="arrow-down-on-square" class="shrink-0">{{ __('Use as body') }}</flux:button>
+                                    <div class="flex flex-col gap-3 border-t border-zinc-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700">
+                                        <flux:text>{{ __('Replaces the body with the README as plain paragraphs. Save to keep it.') }}</flux:text>
+                                        <flux:button wire:click="useReadmeAsBody" variant="primary" icon="arrow-down-on-square" class="shrink-0">{{ __('Use as body') }}</flux:button>
+                                    </div>
                                 </div>
-                            </div>
-                        </flux:modal>
+                            </flux:modal>
+                        </div>
                     @endif
 
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
@@ -128,9 +130,22 @@
                 </div>
 
                 @if (filled($project?->featured_image_path))
-                    <flux:button wire:click="removeFeaturedImage" size="sm" variant="ghost" icon="trash" class="text-red-600! dark:text-red-400!">
-                        {{ __('Remove current image') }}
-                    </flux:button>
+                    <div>
+                        <flux:modal.trigger name="remove-featured-image">
+                            <flux:button size="sm" variant="ghost" icon="trash" class="text-red-600! dark:text-red-400!">
+                                {{ __('Remove current image') }}
+                            </flux:button>
+                        </flux:modal.trigger>
+
+                        <x-admin.confirm-modal
+                            name="remove-featured-image"
+                            :heading="__('Remove the featured image?')"
+                            :description="__('The image is deleted straight away, without saving the project. This cannot be undone.')"
+                            :confirm-label="__('Remove image')"
+                            icon="trash"
+                            action="removeFeaturedImage"
+                        />
+                    </div>
                 @endif
             </x-admin.panel>
 
@@ -146,7 +161,7 @@
                 @endif
             </x-admin.panel>
 
-            <flux:button type="submit" variant="primary" icon="check" class="w-full">{{ __('Save project') }}</flux:button>
+            <flux:button type="submit" variant="primary" icon="check" class="w-full" wire:loading.attr="disabled" wire:target="featured_image">{{ __('Save project') }}</flux:button>
         </div>
     </form>
 </div>

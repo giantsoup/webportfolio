@@ -33,6 +33,9 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
+                <flux:sidebar.item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')" wire:navigate>
+                    {{ __('Settings') }}
+                </flux:sidebar.item>
                 <flux:sidebar.item icon="arrow-top-right-on-square" :href="route('home')" target="_blank">
                     {{ __('Public Site') }}
                 </flux:sidebar.item>
@@ -99,6 +102,10 @@
         </flux:header>
 
         {{ $slot }}
+
+        @persist('toast')
+            <flux:toast />
+        @endpersist
 
         @fluxScripts
     </body>

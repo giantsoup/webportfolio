@@ -75,49 +75,45 @@ new #[Title('Profile settings')] class extends Component {
     }
 }; ?>
 
-<section class="w-full">
+<section class="flex w-full flex-col gap-6">
     @include('partials.settings-heading')
 
-    <flux:heading class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <x-pages::settings.layout>
+        <x-admin.panel :heading="__('Profile')" :description="__('Update your name and email address.')">
+            <form wire:submit="updateProfileInformation" class="flex w-full flex-col gap-6">
+                <flux:input wire:model="name" :label="__('Name')" type="text" required autocomplete="name" />
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+                <div class="flex flex-col gap-3">
+                    <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
 
-            <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
-
-                @if ($this->hasUnverifiedEmail)
-                    <div>
-                        <flux:text class="mt-4">
+                    @if ($this->hasUnverifiedEmail)
+                        <flux:text>
                             {{ __('Your email address is unverified.') }}
 
-                            <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
-                                {{ __('Click here to re-send the verification email.') }}
+                            <flux:link href="#" class="text-sm" wire:click.prevent="resendVerificationNotification">
+                                {{ __('Re-send the verification email') }}
                             </flux:link>
                         </flux:text>
 
                         @if (session('status') === 'verification-link-sent')
-                            <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
+                            <flux:text class="font-medium text-emerald-700! dark:text-emerald-400!" role="status">
                                 {{ __('A new verification link has been sent to your email address.') }}
                             </flux:text>
                         @endif
-                    </div>
-                @endif
-            </div>
-
-            <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
-                        {{ __('Save') }}
-                    </flux:button>
+                    @endif
                 </div>
 
-                <x-action-message class="me-3" on="profile-updated">
-                    {{ __('Saved.') }}
-                </x-action-message>
-            </div>
-        </form>
+                <div class="flex items-center gap-4">
+                    <flux:button variant="primary" type="submit" icon="check" data-test="update-profile-button">
+                        {{ __('Save profile') }}
+                    </flux:button>
+
+                    <x-action-message on="profile-updated">
+                        {{ __('Profile saved.') }}
+                    </x-action-message>
+                </div>
+            </form>
+        </x-admin.panel>
 
         @if ($this->showDeleteUser)
             <livewire:pages::settings.delete-user-form />

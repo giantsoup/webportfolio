@@ -8,18 +8,26 @@
         @if ($githubConfigured)
             <flux:button wire:click="refresh" icon="arrow-path">{{ __('Refresh') }}</flux:button>
             @if (! $failed)
-                <flux:button
-                    wire:click="importAll"
-                    wire:confirm="{{ __('Import :count repositories? New projects are created as unpublished drafts; projects whose repository URL already matches are linked instead.', ['count' => $pendingCount]) }}"
-                    variant="primary"
-                    icon="arrow-down-tray"
-                    :disabled="$pendingCount === 0"
-                >{{ __('Import all (:count)', ['count' => $pendingCount]) }}</flux:button>
+                <flux:modal.trigger name="import-all-repositories">
+                    <flux:button variant="primary" icon="arrow-down-tray" :disabled="$pendingCount === 0">{{ __('Import all (:count)', ['count' => $pendingCount]) }}</flux:button>
+                </flux:modal.trigger>
             @endif
         @endif
     </x-admin.page-header>
 
     <x-admin.status />
+
+    @if ($githubConfigured && ! $failed)
+        <x-admin.confirm-modal
+            name="import-all-repositories"
+            :heading="trans_choice('Import :count repository?|Import :count repositories?', $pendingCount, ['count' => $pendingCount])"
+            :description="__('New projects are created as unpublished drafts. Projects whose repository URL already matches are linked instead.')"
+            :confirm-label="__('Import all')"
+            variant="primary"
+            icon="arrow-down-tray"
+            action="importAll"
+        />
+    @endif
 
     @if (session('github_error'))
         <flux:callout variant="danger" icon="exclamation-triangle" :heading="session('github_error')" />
@@ -64,9 +72,9 @@
                         @endphp
 
                         <flux:table.row wire:key="github-repository-{{ $repository->fullName }}">
-                            <flux:table.cell variant="strong" class="max-w-md whitespace-normal">
+                            <flux:table.cell variant="strong" class="whitespace-normal max-sm:w-full max-sm:max-w-0 sm:max-w-md">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <a href="{{ $repository->htmlUrl }}" target="_blank" rel="noreferrer" class="hover:text-accent-content">{{ $repository->name }}</a>
+                                    <a href="{{ $repository->htmlUrl }}" target="_blank" rel="noreferrer" class="break-words hover:text-accent-content">{{ $repository->name }}</a>
                                     @if ($repository->isFork)
                                         <flux:badge size="sm">{{ __('Fork') }}</flux:badge>
                                     @endif

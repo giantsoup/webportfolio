@@ -2,19 +2,20 @@
     <x-admin.page-header
         :kicker="__('Content')"
         :heading="__('Portfolio settings')"
-        :description="__('Manage the singleton content used across the public portfolio.')"
+        :description="__('Edit the cover headline, profile facts and social links shown across the public site.')"
     >
         <flux:button :href="route('home')" target="_blank" rel="noreferrer" variant="ghost" icon:trailing="arrow-top-right-on-square">{{ __('View public site') }}</flux:button>
-        <flux:button type="submit" form="portfolio-settings-form" variant="primary" icon="check">{{ __('Save settings') }}</flux:button>
+        <flux:button type="submit" form="portfolio-settings-form" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save">{{ __('Save settings') }}</flux:button>
     </x-admin.page-header>
 
     <x-admin.status />
 
-    <form id="portfolio-settings-form" wire:submit="save" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div class="space-y-6">
+    <form id="portfolio-settings-form" wire:submit="save" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="flex min-w-0 flex-col gap-6">
             <x-admin.panel :heading="__('Cover')" :description="__('The headline block at the top of the home page.')">
-                <div class="grid gap-6 md:grid-cols-3">
-                    <flux:input wire:model.live.debounce.300ms="hero_kicker" :label="__('Hero kicker')" required />
+                <flux:input wire:model.live.debounce.300ms="hero_kicker" :label="__('Hero kicker')" required />
+
+                <div class="grid gap-6 md:grid-cols-2">
                     <flux:input wire:model.live.debounce.300ms="hero_title" :label="__('Hero title')" required />
                     <flux:input wire:model.live.debounce.300ms="hero_emphasis" :label="__('Hero emphasis')" required />
                 </div>
@@ -36,7 +37,7 @@
             </x-admin.panel>
         </div>
 
-        <div class="space-y-6">
+        <div class="flex min-w-0 flex-col gap-6">
             <x-admin.panel :heading="__('Preview')" :description="__('Approximates the home page cover.')">
                 <div class="overflow-hidden rounded-lg border border-portfolio-night-line bg-portfolio-night p-5 text-portfolio-bone">
                     <p class="font-ui text-[10px] font-bold tracking-[0.24em] break-words text-portfolio-signal uppercase">{{ $hero_kicker }}</p>

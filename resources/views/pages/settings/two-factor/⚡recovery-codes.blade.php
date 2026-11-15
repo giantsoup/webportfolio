@@ -46,27 +46,26 @@ new class extends Component {
 }; ?>
 
 <div
-    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
+    class="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:p-5 dark:border-zinc-700 dark:bg-zinc-950"
     wire:cloak
     x-data="{ showRecoveryCodes: false }"
 >
-    <div class="px-6 space-y-2">
-        <div class="flex items-center gap-2">
-            <flux:icon.lock-closed variant="outline" class="size-4"/>
-            <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
-        </div>
-        <flux:text variant="subtle">
+    <div>
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
+            <flux:icon.lock-closed variant="outline" class="size-4 text-zinc-500 dark:text-zinc-400" />
+            {{ __('Recovery codes') }}
+        </h3>
+        <flux:text class="mt-1">
             {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
         </flux:text>
     </div>
 
-    <div class="px-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <div class="flex flex-wrap items-center gap-2">
             <flux:button
                 x-show="!showRecoveryCodes"
                 icon="eye"
                 icon:variant="outline"
-                variant="primary"
                 @click="showRecoveryCodes = true;"
                 aria-expanded="false"
                 aria-controls="recovery-codes-section"
@@ -78,7 +77,6 @@ new class extends Component {
                 x-show="showRecoveryCodes"
                 icon="eye-slash"
                 icon:variant="outline"
-                variant="primary"
                 @click="showRecoveryCodes = false"
                 aria-expanded="true"
                 aria-controls="recovery-codes-section"
@@ -87,14 +85,20 @@ new class extends Component {
             </flux:button>
 
             @if (filled($recoveryCodes))
-                <flux:button
-                    x-show="showRecoveryCodes"
+                <flux:modal.trigger name="regenerate-recovery-codes">
+                    <flux:button x-show="showRecoveryCodes" icon="arrow-path" variant="ghost">
+                        {{ __('Regenerate codes') }}
+                    </flux:button>
+                </flux:modal.trigger>
+
+                <x-admin.confirm-modal
+                    name="regenerate-recovery-codes"
+                    :heading="__('Regenerate recovery codes?')"
+                    :description="__('The current codes stop working straight away. Save the new ones somewhere safe.')"
+                    :confirm-label="__('Regenerate codes')"
                     icon="arrow-path"
-                    variant="filled"
-                    wire:click="regenerateRecoveryCodes"
-                >
-                    {{ __('Regenerate codes') }}
-                </flux:button>
+                    action="regenerateRecoveryCodes"
+                />
             @endif
         </div>
 
@@ -112,7 +116,7 @@ new class extends Component {
 
                 @if (filled($recoveryCodes))
                     <div
-                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
+                        class="grid gap-1 rounded-md border border-zinc-200 bg-white p-4 font-mono text-sm text-zinc-900 sm:grid-cols-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                         role="list"
                         aria-label="{{ __('Recovery codes') }}"
                     >
@@ -126,8 +130,8 @@ new class extends Component {
                             </div>
                         @endforeach
                     </div>
-                    <flux:text variant="subtle" class="text-xs">
-                        {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.') }}
+                    <flux:text class="text-xs">
+                        {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, regenerate the codes.') }}
                     </flux:text>
                 @endif
             </div>

@@ -8,7 +8,7 @@
         <flux:button :href="route('admin.projects.create')" wire:navigate variant="primary" icon="plus">{{ __('Create project') }}</flux:button>
     </x-admin.page-header>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @foreach ([
             ['label' => __('Projects'), 'value' => $projectCount, 'icon' => 'briefcase', 'href' => route('admin.projects.index')],
             ['label' => __('Published'), 'value' => $publishedProjectCount, 'icon' => 'globe-alt', 'href' => route('admin.projects.index')],
@@ -18,13 +18,13 @@
             <a
                 href="{{ $stat['href'] }}"
                 wire:navigate
-                class="group relative overflow-hidden rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-accent dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-accent"
+                class="group relative min-w-0 overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 transition-colors sm:p-5 hover:border-accent dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-accent"
             >
-                <div class="flex items-center justify-between">
-                    <p class="font-ui text-[11px] font-bold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">{{ $stat['label'] }}</p>
-                    <flux:icon :icon="$stat['icon']" variant="outline" class="size-5 text-zinc-400 transition-colors group-hover:text-accent-content" />
+                <div class="flex items-start justify-between gap-2">
+                    <p class="font-ui text-[11px] font-bold tracking-[0.16em] text-zinc-500 uppercase sm:tracking-[0.2em] dark:text-zinc-400">{{ $stat['label'] }}</p>
+                    <flux:icon :icon="$stat['icon']" variant="outline" class="size-5 shrink-0 text-zinc-400 transition-colors group-hover:text-accent-content" />
                 </div>
-                <p class="mt-4 font-display text-5xl leading-none font-black text-zinc-900 tabular-nums dark:text-white">{{ $stat['value'] }}</p>
+                <p class="mt-3 font-display text-4xl sm:mt-4 sm:text-5xl leading-none font-black text-zinc-900 tabular-nums dark:text-white">{{ $stat['value'] }}</p>
             </a>
         @endforeach
     </div>
@@ -36,7 +36,7 @@
             </x-slot:actions>
 
             @if ($recentInquiries->isEmpty())
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('No inquiries found.') }}</p>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('No inquiries yet. Messages from the contact form will show up here.') }}</p>
             @else
                 <ul class="-my-3 divide-y divide-zinc-200 dark:divide-zinc-700">
                     @foreach ($recentInquiries as $inquiry)

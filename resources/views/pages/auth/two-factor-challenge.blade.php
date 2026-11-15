@@ -26,14 +26,14 @@
             <div x-show="!showRecoveryInput">
                 <x-auth-header
                     :title="__('Authentication code')"
-                    :description="__('Enter the authentication code provided by your authenticator application.')"
+                    :description="__('Enter the six-digit code from your authenticator app.')"
                 />
             </div>
 
             <div x-show="showRecoveryInput">
                 <x-auth-header
                     :title="__('Recovery code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
+                    :description="__('Enter one of the recovery codes you saved when you set up two-factor authentication.')"
                 />
             </div>
 
@@ -47,7 +47,7 @@
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                :label="__('Authentication code')"
                                 label:sr-only
                                 class="mx-auto"
                              />
@@ -61,16 +61,15 @@
                                 name="recovery_code"
                                 x-ref="recovery_code"
                                 x-bind:required="showRecoveryInput"
+                                :label="__('Recovery code')"
+                                label:sr-only
+                                class:input="font-mono"
                                 autocomplete="one-time-code"
+                                autocapitalize="none"
+                                spellcheck="false"
                                 x-model="recovery_code"
                             />
                         </div>
-
-                        @error('recovery_code')
-                            <flux:text color="red">
-                                {{ $message }}
-                            </flux:text>
-                        @enderror
                     </div>
 
                     <flux:button
@@ -82,12 +81,15 @@
                     </flux:button>
                 </div>
 
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                    </div>
+                <div class="mt-5 text-center">
+                    <button
+                        type="button"
+                        @click="toggleInput()"
+                        class="inline-flex min-h-11 cursor-pointer items-center rounded-sm px-2 text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-accent-content hover:decoration-current dark:text-zinc-400 dark:decoration-zinc-600"
+                    >
+                        <span x-show="!showRecoveryInput">{{ __('Use a recovery code instead') }}</span>
+                        <span x-show="showRecoveryInput">{{ __('Use an authentication code instead') }}</span>
+                    </button>
                 </div>
             </form>
         </div>

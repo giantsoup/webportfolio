@@ -103,6 +103,15 @@ select:focus[data-flux-control] {
 }
 
 /*
+ * Keyboard focus in the back office: one signal-coloured outline on every link and button, so the
+ * custom cards, table links and Flux controls all answer the Tab key the same way.
+ */
+.admin :where(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/*
  * Admin form fields sit inset on their panels with squared corners and a thin signal edge on focus.
  * Invalid fields keep Flux's red border.
  */

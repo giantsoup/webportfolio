@@ -15,7 +15,7 @@
             <flux:table.columns>
                 <flux:table.column>{{ __('Project') }}</flux:table.column>
                 <flux:table.column class="max-md:hidden">{{ __('Category') }}</flux:table.column>
-                <flux:table.column>{{ __('Status') }}</flux:table.column>
+                <flux:table.column class="max-sm:hidden">{{ __('Status') }}</flux:table.column>
                 <flux:table.column class="max-sm:hidden">{{ __('Published') }}</flux:table.column>
                 <flux:table.column align="end"><span class="sr-only">{{ __('Actions') }}</span></flux:table.column>
             </flux:table.columns>
@@ -23,33 +23,43 @@
             <flux:table.rows>
                 @forelse ($projects as $project)
                     <flux:table.row wire:key="project-row-{{ $project->id }}">
-                        <flux:table.cell variant="strong" class="max-w-xs">
+                        <flux:table.cell variant="strong" class="max-sm:w-full max-sm:max-w-0 sm:max-w-xs">
                             <a href="{{ route('admin.projects.edit', $project) }}" wire:navigate class="block truncate hover:text-accent-content">{{ $project->title }}</a>
                             <p class="mt-0.5 truncate font-mono text-xs font-normal text-zinc-500 dark:text-zinc-400">/work/{{ $project->slug }}</p>
+                            <div class="mt-2 sm:hidden">
+                                <x-admin.project-status :project="$project" />
+                            </div>
                         </flux:table.cell>
                         <flux:table.cell class="max-md:hidden">{{ $project->category }}</flux:table.cell>
-                        <flux:table.cell>
-                            <div class="flex items-center gap-1.5">
-                                <flux:badge size="sm" :color="$project->is_published ? 'emerald' : 'zinc'">{{ $project->is_published ? __('Published') : __('Draft') }}</flux:badge>
-                                @if ($project->is_featured)
-                                    <flux:badge size="sm" color="rose" icon="star">{{ __('Featured') }}</flux:badge>
-                                @endif
-                            </div>
+                        <flux:table.cell class="max-sm:hidden">
+                            <x-admin.project-status :project="$project" />
                         </flux:table.cell>
                         <flux:table.cell class="tabular-nums max-sm:hidden">{{ $project->published_at?->format('M j, Y') ?? '—' }}</flux:table.cell>
                         <flux:table.cell align="end">
-                            <div class="flex justify-end gap-1">
-                                <flux:button :href="route('admin.projects.edit', $project)" wire:navigate size="sm" variant="ghost" icon="pencil-square" :tooltip="__('Edit')" :aria-label="__('Edit :name', ['name' => $project->title])" />
-                                <flux:button wire:click="delete({{ $project->id }})" wire:confirm="Delete this project?" size="sm" variant="ghost" icon="trash" class="text-red-600! dark:text-red-400!" :tooltip="__('Delete')" :aria-label="__('Delete :name', ['name' => $project->title])" />
-                            </div>
+                            <x-admin.row-actions :name="$project->title" :edit-href="route('admin.projects.edit', $project)" :delete-modal="'delete-project-'.$project->id" />
                         </flux:table.cell>
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="5" class="py-10 text-center">{{ __('No projects yet.') }}</flux:table.cell>
+                        <flux:table.cell colspan="5" class="py-10 text-center whitespace-normal">
+                            <p>{{ __('No projects yet.') }}</p>
+                            <flux:button :href="route('admin.projects.create')" wire:navigate size="sm" icon="plus" class="mt-4">{{ __('New project') }}</flux:button>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
         </flux:table>
     </x-admin.panel>
+
+    @foreach ($projects as $project)
+        <x-admin.confirm-modal
+            wire:key="delete-project-modal-{{ $project->id }}"
+            :name="'delete-project-'.$project->id"
+            :heading="__('Delete :name?', ['name' => $project->title])"
+            :description="__('The project, its page and its featured image are removed from the site. This cannot be undone.')"
+            :confirm-label="__('Delete project')"
+            icon="trash"
+            action="delete({{ $project->id }})"
+        />
+    @endforeach
 </div>

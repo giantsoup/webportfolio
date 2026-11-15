@@ -3,7 +3,7 @@
     'description' => null,
 ])
 
-<flux:card {{ $attributes->class('space-y-6 dark:bg-zinc-900 dark:border-zinc-700') }}>
+<flux:card {{ $attributes->class('flex min-w-0 flex-col gap-6 dark:bg-zinc-900 dark:border-zinc-700') }}>
     @if ($heading)
         <div class="flex items-start justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-700">
             <div class="min-w-0">

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Inquiries;
 
 use App\Models\Inquiry;
+use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -38,7 +39,10 @@ class Index extends Component
             'contacted_at' => $status === 'contacted' ? now() : $inquiry->contacted_at,
         ])->save();
 
-        session()->flash('status', 'Inquiry updated.');
+        Flux::toast(
+            text: __('Inquiry from :name marked :status.', ['name' => $inquiry->name, 'status' => $status]),
+            variant: 'success',
+        );
     }
 
     public function render(): View

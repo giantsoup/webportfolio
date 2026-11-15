@@ -41,7 +41,7 @@ test('the dashboard lists the latest inquiries with new ones first', function ()
 
 test('the dashboard shows an empty state without inquiries', function () {
     Livewire::test(Dashboard::class)
-        ->assertSee('No inquiries found.');
+        ->assertSee('No inquiries yet.');
 });
 
 test('the project list shows status badges and row actions', function () {

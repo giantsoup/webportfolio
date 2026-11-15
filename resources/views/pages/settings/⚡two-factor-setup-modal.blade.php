@@ -144,7 +144,7 @@ new class extends Component {
 
         return [
             'title' => __('Enable two-factor authentication'),
-            'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
+            'description' => __('Scan the QR code with your authenticator app, or enter the setup key by hand.'),
             'buttonText' => __('Continue'),
         ];
     }
@@ -156,29 +156,9 @@ new class extends Component {
     @close="closeModal"
 >
         <div class="space-y-6">
-            <div class="flex flex-col items-center space-y-4">
-                <div class="p-0.5 w-auto rounded-full border border-stone-100 dark:border-stone-600 bg-white dark:bg-stone-800 shadow-sm">
-                    <div class="p-2.5 rounded-full border border-stone-200 dark:border-stone-600 overflow-hidden bg-stone-100 dark:bg-stone-200 relative">
-                        <div class="flex items-stretch absolute inset-0 w-full h-full divide-x [&>div]:flex-1 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <div></div>
-                            @endfor
-                        </div>
-
-                        <div class="flex flex-col items-stretch absolute w-full h-full divide-y [&>div]:flex-1 inset-0 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <div></div>
-                            @endfor
-                        </div>
-
-                        <flux:icon.qr-code class="relative z-20 dark:text-accent-foreground"/>
-                    </div>
-                </div>
-
-                <div class="space-y-2 text-center">
-                    <flux:heading size="lg">{{ $this->modalConfig['title'] }}</flux:heading>
-                    <flux:text>{{ $this->modalConfig['description'] }}</flux:text>
-                </div>
+            <div class="pe-8">
+                <flux:heading size="lg" level="2">{{ $this->modalConfig['title'] }}</flux:heading>
+                <flux:text class="mt-2">{{ $this->modalConfig['description'] }}</flux:text>
             </div>
 
             @if ($showVerificationStep)
@@ -188,13 +168,13 @@ new class extends Component {
                             name="code"
                             wire:model="code"
                             length="6"
-                            label="OTP Code"
+                            :label="__('Authentication code')"
                             label:sr-only
                             class="mx-auto"
                         />
                     </div>
 
-                    <div class="flex items-center space-x-3">
+                    <div class="flex items-center gap-3">
                         <flux:button
                             variant="outline"
                             class="flex-1"
@@ -219,9 +199,9 @@ new class extends Component {
                 @enderror
 
                 <div class="flex justify-center">
-                    <div class="relative w-64 overflow-hidden border rounded-lg border-stone-200 dark:border-stone-700 aspect-square">
+                    <div class="relative aspect-square w-64 max-w-full overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
                         @empty($qrCodeSvg)
-                            <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-stone-700 animate-pulse">
+                            <div class="absolute inset-0 flex items-center justify-center text-zinc-400 motion-safe:animate-pulse">
                                 <flux:icon.loading/>
                             </div>
                         @else
@@ -249,12 +229,7 @@ new class extends Component {
                 </div>
 
                 <div class="space-y-4">
-                    <div class="relative flex items-center justify-center w-full">
-                        <div class="absolute inset-0 w-full h-px top-1/2 bg-stone-200 dark:bg-stone-600"></div>
-                        <span class="relative px-2 text-sm bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-400">
-                            {{ __('or, enter the code manually') }}
-                        </span>
-                    </div>
+                    <flux:separator :text="__('or enter the setup key')" />
 
                     <div
                         class="flex items-center space-x-2"
@@ -271,9 +246,9 @@ new class extends Component {
                             }
                         }"
                     >
-                        <div class="flex items-stretch w-full border rounded-xl dark:border-stone-700">
+                        <div class="flex w-full items-stretch overflow-hidden rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950">
                             @empty($manualSetupKey)
-                                <div class="flex items-center justify-center w-full p-3 bg-stone-100 dark:bg-stone-700">
+                                <div class="flex w-full items-center justify-center p-3 text-zinc-400">
                                     <flux:icon.loading variant="mini"/>
                                 </div>
                             @else
@@ -281,18 +256,21 @@ new class extends Component {
                                     type="text"
                                     readonly
                                     value="{{ $manualSetupKey }}"
-                                    class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-stone-100"
+                                    aria-label="{{ __('Setup key') }}"
+                                    class="w-full min-w-0 bg-transparent p-3 font-mono text-sm text-zinc-900 outline-none dark:text-zinc-100"
                                 />
 
                                 <button
+                                    type="button"
                                     @click="copy()"
-                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 dark:border-stone-600"
+                                    aria-label="{{ __('Copy setup key') }}"
+                                    class="flex w-11 shrink-0 cursor-pointer items-center justify-center border-s border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
                                 >
                                     <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
                                     <flux:icon.check
                                         x-show="copied"
                                         variant="solid"
-                                        class="text-green-500"
+                                        class="text-emerald-600 dark:text-emerald-400"
                                     ></flux:icon>
                                 </button>
                             @endempty
