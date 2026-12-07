@@ -43,8 +43,8 @@ class PortfolioSetting extends Model
             'projects_completed' => 40,
             'location_label' => 'Remote / Los Angeles, CA',
             'schedule_label' => 'Pacific Time',
-            'github_url' => 'https://github.com',
-            'linkedin_url' => 'https://linkedin.com',
+            'github_url' => 'https://github.com/giantsoup',
+            'linkedin_url' => 'https://www.linkedin.com/in/taylor-oyer',
             'x_url' => null,
         ];
     }

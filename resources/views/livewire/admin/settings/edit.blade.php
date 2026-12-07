@@ -50,9 +50,9 @@
             </x-admin.panel>
 
             <x-admin.panel :heading="__('Social links')">
-                <flux:input wire:model="github_url" :label="__('GitHub URL')" type="url" icon="code-bracket" placeholder="https://" />
-                <flux:input wire:model="linkedin_url" :label="__('LinkedIn URL')" type="url" icon="link" placeholder="https://" />
-                <flux:input wire:model="x_url" :label="__('X URL')" type="url" icon="at-symbol" placeholder="https://" />
+                <flux:input wire:model="github_url" :label="__('GitHub URL')" type="url" icon="code-bracket" placeholder="https://github.com/username" />
+                <flux:input wire:model="linkedin_url" :label="__('LinkedIn URL')" type="url" icon="link" placeholder="https://www.linkedin.com/in/username" />
+                <flux:input wire:model="x_url" :label="__('X URL')" type="url" icon="at-symbol" placeholder="https://x.com/username" />
             </x-admin.panel>
 
             <flux:button type="submit" variant="primary" icon="check" class="w-full">{{ __('Save settings') }}</flux:button>

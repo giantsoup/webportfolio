@@ -47,6 +47,26 @@ test('footer social links render only for filled settings', function (bool $hasL
     expect($xpath->query('//footer//a[@target="_blank" and @rel="noreferrer"]'))->toHaveCount($hasLinks ? 3 : 0);
 })->with([true, false]);
 
+test('footer and contact page link to Taylor\'s own profiles when settings have not been saved yet', function (string $route, string $container) {
+    $response = $this->get(route($route))->assertSuccessful();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $hrefs = collect($xpath->query($container.'//a[@target="_blank"]'))
+        ->map(fn (DOMElement $link): string => $link->getAttribute('href'))
+        ->all();
+
+    expect($hrefs)->toBe([
+        'https://github.com/giantsoup',
+        'https://www.linkedin.com/in/taylor-oyer',
+    ]);
+})->with([
+    'home footer' => ['home', '//footer'],
+    'contact footer' => ['contact.create', '//footer'],
+    'contact elsewhere list' => ['contact.create', '//aside[@aria-labelledby="contact-details-title"]'],
+]);
+
 test('public frame retires the neon overlays and public Livewire scripts', function () {
     $this->get(route('home'))->assertSuccessful()
         ->assertDontSee('portfolio-grid')

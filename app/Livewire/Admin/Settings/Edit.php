@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Settings;
 use App\Http\Requests\UpdatePortfolioSettingRequest;
 use App\Models\PortfolioSetting;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -37,6 +38,10 @@ class Edit extends Component
 
     public ?string $x_url = null;
 
+    /** @var array<string, string|null> */
+    #[Locked]
+    public array $originalSocialLinks = [];
+
     /**
      * Mount the component.
      */
@@ -61,6 +66,8 @@ class Edit extends Component
             'linkedin_url',
             'x_url',
         ]));
+
+        $this->originalSocialLinks = $this->settings->only(['github_url', 'linkedin_url', 'x_url']);
     }
 
     /**
@@ -68,10 +75,20 @@ class Edit extends Component
      */
     public function save(): void
     {
-        $validated = $this->validate(UpdatePortfolioSettingRequest::rulesFor());
+        $rules = UpdatePortfolioSettingRequest::rulesFor();
+
+        foreach ($this->originalSocialLinks as $field => $originalValue) {
+            if ($this->{$field} === $originalValue) {
+                unset($rules[$field]);
+            }
+        }
+
+        $validated = $this->validate($rules);
 
         $this->settings->fill($validated);
         $this->settings->save();
+
+        $this->originalSocialLinks = $this->only(array_keys($this->originalSocialLinks));
 
         session()->flash('status', 'Portfolio settings saved.');
     }

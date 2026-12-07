@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ProfileUrl;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePortfolioSettingRequest extends FormRequest
@@ -41,9 +42,9 @@ class UpdatePortfolioSettingRequest extends FormRequest
             'projects_completed' => ['required', 'integer', 'min:0', 'max:9999'],
             'location_label' => ['nullable', 'string', 'max:255'],
             'schedule_label' => ['nullable', 'string', 'max:255'],
-            'github_url' => ['nullable', 'url', 'max:255'],
-            'linkedin_url' => ['nullable', 'url', 'max:255'],
-            'x_url' => ['nullable', 'url', 'max:255'],
+            'github_url' => ['bail', 'nullable', 'url', 'max:255', ProfileUrl::github()],
+            'linkedin_url' => ['bail', 'nullable', 'url', 'max:255', ProfileUrl::linkedin()],
+            'x_url' => ['bail', 'nullable', 'url', 'max:255', ProfileUrl::x()],
         ];
     }
 }
